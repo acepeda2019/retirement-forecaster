@@ -7,7 +7,7 @@ export function YourRetirement() {
   const { inputs, setInput } = useInputStore()
 
   return (
-    <OnboardingLayout>
+    <OnboardingLayout step={3}>
       <SliderInput
         label="Monthly spending in retirement"
         value={inputs.monthlySpendingInRetirement}

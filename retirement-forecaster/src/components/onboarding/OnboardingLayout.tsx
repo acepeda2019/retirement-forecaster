@@ -1,12 +1,11 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { ProgressBar } from '../shared/ProgressBar'
 import { useInputStore } from '../../store/useInputStore'
 
 const CHAPTER_TITLES = ['Your Basics', 'Your Investments', 'Your Retirement']
 
-export function OnboardingLayout({ children }: { children: React.ReactNode }) {
-  const { step } = useParams<{ step: string }>()
-  const currentStep = Number(step) || 1
+export function OnboardingLayout({ children, step }: { children: React.ReactNode; step: number }) {
+  const currentStep = step
   const navigate = useNavigate()
   const completeOnboarding = useInputStore(s => s.completeOnboarding)
 

@@ -8,7 +8,7 @@ export function YourInvestments() {
   const { inputs, setInput } = useInputStore()
 
   return (
-    <OnboardingLayout>
+    <OnboardingLayout step={2}>
       <CurrencyInput
         label="Current savings & investments"
         value={inputs.currentSavings}

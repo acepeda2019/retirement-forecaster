@@ -8,7 +8,7 @@ export function YourBasics() {
   const { inputs, setInput } = useInputStore()
 
   return (
-    <OnboardingLayout>
+    <OnboardingLayout step={1}>
       <SliderInput
         label="Your current age"
         value={inputs.currentAge}
