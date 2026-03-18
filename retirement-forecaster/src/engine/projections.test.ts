@@ -48,8 +48,9 @@ describe('calculateProjection', () => {
       const result = calculateProjection(baseInputs)
       expect(result.totalContributions).toBeGreaterThan(0)
       expect(result.totalGrowth).toBeGreaterThan(0)
+      // retirementBalance = totalContributions + totalGrowth + currentSavings
       expect(result.retirementBalance).toBeCloseTo(
-        result.totalContributions + result.totalGrowth + baseInputs.currentSavings * Math.pow(1 + baseInputs.growthRate, 40),
+        result.totalContributions + result.totalGrowth + baseInputs.currentSavings,
         -3
       )
     })
@@ -73,8 +74,13 @@ describe('calculateProjection', () => {
       expect(drawdownYears.length).toBe(31)
     })
 
-    it('balance decreases during drawdown', () => {
-      const result = calculateProjection(baseInputs)
+    it('balance decreases during drawdown with high spending', () => {
+      // Use higher spending so withdrawals exceed growth
+      const highSpendInputs: UserInputs = {
+        ...baseInputs,
+        monthlySpendingInRetirement: 8000,
+      }
+      const result = calculateProjection(highSpendInputs)
       const drawdownYears = result.projections.filter(p => p.phase === 'drawdown')
       const firstDrawdown = drawdownYears[0]
       const lastDrawdown = drawdownYears[drawdownYears.length - 1]

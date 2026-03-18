@@ -15,8 +15,6 @@ export function calculateProjection(inputs: UserInputs): ProjectionResult {
   let totalGrowthAtRetirement = 0
   let moneyRunsOutAge: number | null = null
 
-  const accumulationYears = retirementAge - currentAge
-
   // Accumulation phase: currentAge to retirementAge - 1
   for (let age = currentAge; age < retirementAge; age++) {
     const yearsSinceStart = age - currentAge
@@ -39,10 +37,7 @@ export function calculateProjection(inputs: UserInputs): ProjectionResult {
   }
 
   const retirementBalance = balance
-  // totalGrowth = growth attributable to contributions + compounding on contributions
-  // (excludes the compounded initial savings, which is currentSavings * (1+growthRate)^years)
-  const grownInitialSavings = currentSavings * Math.pow(1 + growthRate, accumulationYears)
-  totalGrowthAtRetirement = retirementBalance - totalContributions - grownInitialSavings
+  totalGrowthAtRetirement = retirementBalance - totalContributions - currentSavings
 
   // Drawdown phase: retirementAge to desiredEndAge
   for (let age = retirementAge; age <= desiredEndAge; age++) {
@@ -51,9 +46,9 @@ export function calculateProjection(inputs: UserInputs): ProjectionResult {
       monthlySpendingInRetirement * Math.pow(1 + inflationRate, yearsInRetirement)
 
     // Monthly iteration for this year
-    // Uses conservative drawdown: balance shrinks by drawdownRate and spending
+    // Monthly iteration: portfolio grows at drawdown rate, reduced by spending
     for (let month = 0; month < 12; month++) {
-      balance = balance * (1 - drawdownRate / 12) - adjustedMonthlySpending
+      balance = balance * (1 + drawdownRate / 12) - adjustedMonthlySpending
       if (balance <= 0) {
         balance = 0
         if (moneyRunsOutAge === null) {
