@@ -577,7 +577,7 @@ export function calculateProjection(inputs: UserInputs): ProjectionResult {
           balanceNominal: 0,
           balanceReal: 0,
           totalContributions,
-          totalGrowth: 0,
+          totalGrowth: totalGrowthAtRetirement,
           annualContribution: 0,
           phase: 'drawdown',
         })
@@ -750,6 +750,7 @@ import { UserInputs, INPUT_DEFAULTS } from '../engine/types'
 interface InputState {
   inputs: UserInputs
   baseline: UserInputs // snapshot from onboarding completion
+  hasCompletedOnboarding: boolean
   setInput: <K extends keyof UserInputs>(key: K, value: UserInputs[K]) => void
   setInputs: (partial: Partial<UserInputs>) => void
   completeOnboarding: () => void
@@ -759,12 +760,13 @@ interface InputState {
 export const useInputStore = create<InputState>((set, get) => ({
   inputs: { ...INPUT_DEFAULTS },
   baseline: { ...INPUT_DEFAULTS },
+  hasCompletedOnboarding: false,
   setInput: (key, value) =>
     set(state => ({ inputs: { ...state.inputs, [key]: value } })),
   setInputs: (partial) =>
     set(state => ({ inputs: { ...state.inputs, ...partial } })),
   completeOnboarding: () =>
-    set(state => ({ baseline: { ...state.inputs } })),
+    set(state => ({ baseline: { ...state.inputs }, hasCompletedOnboarding: true })),
   resetToBaseline: () =>
     set(state => ({ inputs: { ...state.baseline } })),
 }))
@@ -953,7 +955,7 @@ function ConceptTooltipInline({ text }: { text: string }) {
 Create `src/components/shared/CurrencyInput.tsx`:
 
 ```typescript
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface CurrencyInputProps {
   label: string
@@ -973,6 +975,14 @@ export function CurrencyInput({
   tooltip,
 }: CurrencyInputProps) {
   const [displayValue, setDisplayValue] = useState(value.toLocaleString('en-US'))
+  const [isFocused, setIsFocused] = useState(false)
+
+  // Sync display when value changes externally (e.g., guided prompts)
+  useEffect(() => {
+    if (!isFocused) {
+      setDisplayValue(value.toLocaleString('en-US'))
+    }
+  }, [value, isFocused])
 
   const handleBlur = () => {
     const parsed = Number(displayValue.replace(/[^0-9.-]/g, ''))
@@ -991,7 +1001,8 @@ export function CurrencyInput({
           inputMode="numeric"
           value={displayValue}
           onChange={(e) => setDisplayValue(e.target.value)}
-          onBlur={handleBlur}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => { setIsFocused(false); handleBlur() }}
           className="w-full pl-7 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
           aria-label={label}
         />
@@ -1341,7 +1352,7 @@ import { INPUT_RANGES } from '../../engine/types'
 import { OnboardingLayout } from './OnboardingLayout'
 
 export function YourRetirement() {
-  const { inputs, setInput, completeOnboarding } = useInputStore()
+  const { inputs, setInput } = useInputStore()
 
   return (
     <OnboardingLayout>
@@ -2185,7 +2196,7 @@ const PROMPTS: Prompt[] = [
 ]
 
 export function GuidedPrompts() {
-  const { baseline, setInputs } = useInputStore()
+  const { baseline, setInputs, resetToBaseline } = useInputStore()
 
   const handlePrompt = (prompt: Prompt) => {
     const overrides = prompt.apply(baseline)
@@ -2323,11 +2334,11 @@ Add this inside the `DashboardPage` component, after the `result` useMemo:
   const [activeMilestone, setActiveMilestone] = useState<number | null>(null)
   const shownMilestones = useRef(new Set<number>())
   const earnBadge = useUIStore(s => s.earnBadge)
-  const onboardingComplete = useInputStore(s => s.baseline !== undefined && s.baseline.currentAge !== undefined)
+  const hasCompletedOnboarding = useInputStore(s => s.hasCompletedOnboarding)
 
   useEffect(() => {
-    if (onboardingComplete) earnBadge('portfolioPlanner')
-  }, [onboardingComplete])
+    if (hasCompletedOnboarding) earnBadge('portfolioPlanner')
+  }, [hasCompletedOnboarding])
 
   useEffect(() => {
     // Iterate thresholds in descending order to find the highest crossed
