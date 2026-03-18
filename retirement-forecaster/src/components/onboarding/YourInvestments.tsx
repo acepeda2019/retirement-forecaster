@@ -40,6 +40,11 @@ export function YourInvestments() {
         format="percentage"
         tooltip="How fast prices rise each year. Inflation erodes purchasing power — $1 today won't buy as much in 30 years. 3% is a common estimate."
       />
+      {inputs.monthlyContribution * 12 > inputs.annualIncome && inputs.annualIncome > 0 && (
+        <p className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2">
+          Your monthly contribution is more than your stated income — make sure this reflects your full picture.
+        </p>
+      )}
     </OnboardingLayout>
   )
 }

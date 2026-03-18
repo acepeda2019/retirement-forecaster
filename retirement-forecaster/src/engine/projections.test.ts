@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { calculateProjection } from './projections'
-import { UserInputs, INPUT_DEFAULTS } from './types'
+import type { UserInputs } from './types'
+import { INPUT_DEFAULTS } from './types'
 
 describe('calculateProjection', () => {
   const baseInputs: UserInputs = {

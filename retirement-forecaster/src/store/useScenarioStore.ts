@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { ScenarioInput } from '../engine/types'
+import type { ScenarioInput } from '../engine/types'
 import { SCENARIO_STORAGE_KEY, MAX_SCENARIOS } from '../utils/constants'
 
 function loadScenarios(): ScenarioInput[] {

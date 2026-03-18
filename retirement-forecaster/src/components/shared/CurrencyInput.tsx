@@ -10,7 +10,7 @@ interface CurrencyInputProps {
 }
 
 export function CurrencyInput({
-  label, value, onChange, min = 0, max = 10000000, tooltip,
+  label, value, onChange, min = 0, max = 10000000,
 }: CurrencyInputProps) {
   const [displayValue, setDisplayValue] = useState(value.toLocaleString('en-US'))
   const [isFocused, setIsFocused] = useState(false)

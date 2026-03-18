@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { UserInputs, INPUT_DEFAULTS } from '../engine/types'
+import type { UserInputs } from '../engine/types'
+import { INPUT_DEFAULTS } from '../engine/types'
 
 interface InputState {
   inputs: UserInputs
@@ -11,7 +12,7 @@ interface InputState {
   resetToBaseline: () => void
 }
 
-export const useInputStore = create<InputState>((set, get) => ({
+export const useInputStore = create<InputState>((set) => ({
   inputs: { ...INPUT_DEFAULTS },
   baseline: { ...INPUT_DEFAULTS },
   hasCompletedOnboarding: false,

@@ -1,4 +1,4 @@
-import { UserInputs, ScenarioInput, ScenarioResult } from './types'
+import type { UserInputs, ScenarioInput, ScenarioResult } from './types'
 import { calculateProjection } from './projections'
 
 export function runScenarios(scenarios: ScenarioInput[]): ScenarioResult[] {

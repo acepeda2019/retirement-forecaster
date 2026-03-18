@@ -1,4 +1,4 @@
-import { UserInputs, ProjectionResult, YearProjection } from './types'
+import type { UserInputs, ProjectionResult, YearProjection } from './types'
 import { DRAWDOWN_RATE_MULTIPLIER } from '../utils/constants'
 
 export function calculateProjection(inputs: UserInputs): ProjectionResult {

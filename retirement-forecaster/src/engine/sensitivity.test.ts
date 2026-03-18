@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { runScenarios, runSensitivityRange } from './sensitivity'
-import { UserInputs, INPUT_DEFAULTS, ScenarioInput } from './types'
+import type { UserInputs, ScenarioInput } from './types'
+import { INPUT_DEFAULTS } from './types'
 
 describe('sensitivity engine', () => {
   const baseInputs: UserInputs = { ...INPUT_DEFAULTS }
