@@ -2,25 +2,41 @@
 
 A web-based retirement planning tool that helps young adults understand their financial future through interactive projections, sensitivity analysis, and educational content.
 
+![Dashboard](docs/screenshots/04-dashboard.png)
+
 ## Features
 
 ### Guided Onboarding
+
 Walk through three simple chapters to set up your retirement plan:
+
+| Your Basics | Your Investments | Your Retirement |
+|---|---|---|
+| ![Basics](docs/screenshots/01-onboarding-basics.png) | ![Investments](docs/screenshots/02-onboarding-investments.png) | ![Retirement](docs/screenshots/03-onboarding-retirement.png) |
+
 1. **Your Basics** - Age, retirement age, income, salary growth
 2. **Your Investments** - Current savings, monthly contributions, growth rate, inflation
 3. **Your Retirement** - Monthly spending needs, desired retirement duration
 
 ### Interactive Dashboard
+
+![Dashboard](docs/screenshots/04-dashboard.png)
+
 - **Portfolio Growth Chart** - Visualize your wealth from now through retirement with an accumulation-to-drawdown transition
 - **Contribution Breakdown** - See how much is your money vs. investment growth (the compound interest "wow" moment)
 - **Retirement Runway** - A clear bar showing how many years your money lasts
 - **Your Story** - A narrative timeline with milestone celebrations ($100K, $500K, $1M)
 
 ### Sensitivity Lab
+
+![Sensitivity Lab](docs/screenshots/05-sensitivity-lab.png)
+
 - **Real-time Sliders** - Adjust retirement age, contributions, growth rate, and spending to see instant impact
 - **Guided Prompts** - Pre-built "what if" questions like "What if I retire 5 years earlier?"
 - **Scenario Comparison** - Save up to 5 named scenarios and compare them with overlapping charts and a side-by-side table
 - **Impact Labels** - See exactly how each change affects your retirement balance
+
+![Scenario Comparison](docs/screenshots/06-sensitivity-comparison.png)
 
 ### Educational Layer
 - **Concept Tooltips** - Plain-English explanations for every financial term
