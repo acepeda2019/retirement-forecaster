@@ -24,18 +24,25 @@ Users progress through chapters 1-3 as an onboarding flow with educational toolt
 
 ## Inputs
 
-| Input | Chapter | Notes |
-|---|---|---|
-| Current age | Your Basics | |
-| Target retirement age | Your Basics | |
-| Annual income | Your Basics | Used to contextualize contributions |
-| Expected salary growth rate | Your Basics | Models increasing contributions over time |
-| Current savings/investments | Your Investments | |
-| Monthly contribution | Your Investments | |
-| Expected annual growth rate | Your Investments | Default ~7% with explanation |
-| Expected inflation rate | Your Investments | Default ~3% with explanation |
-| Monthly spending in retirement | Your Retirement | In today's dollars |
-| Desired retirement duration | Your Retirement | Or "how long should money last" (e.g., to age 90, 95, 100) |
+| Input | Chapter | Type | Min | Max | Default | Step | Notes |
+|---|---|---|---|---|---|---|---|
+| Current age | Your Basics | integer | 18 | 80 | 25 | 1 | Required |
+| Target retirement age | Your Basics | integer | current age + 1 | 80 | 65 | 1 | Must be greater than current age |
+| Annual income | Your Basics | currency | $0 | $1,000,000 | $50,000 | $1,000 | Used to contextualize contributions |
+| Expected salary growth rate | Your Basics | percentage | 0% | 10% | 3% | 0.5% | Models increasing contributions over time |
+| Current savings/investments | Your Investments | currency | $0 | $10,000,000 | $0 | $1,000 | |
+| Monthly contribution | Your Investments | currency | $0 | $10,000 | $500 | $50 | Fixed dollar amount that grows by salary growth rate each year (see Contribution Growth) |
+| Expected annual growth rate | Your Investments | percentage | 0% | 15% | 7% | 0.5% | With explanation of historical averages |
+| Expected inflation rate | Your Investments | percentage | 0% | 10% | 3% | 0.5% | With explanation |
+| Monthly spending in retirement | Your Retirement | currency | $500 | $50,000 | $3,000 | $100 | In today's dollars |
+| Desired end age | Your Retirement | integer | retirement age + 1 | 110 | 95 | 1 | "How long should your money last?" |
+
+### Contribution Growth Model
+
+Monthly contribution grows as a fixed dollar amount adjusted by the salary growth rate each year:
+`yearContribution = monthlyContribution * 12 * (1 + salaryGrowthRate) ^ yearsSinceStart`
+
+This models the pattern of increasing retirement contributions as income rises. Annual income is used only for contextual display (e.g., "You're saving 12% of your income") — it does not drive the calculation.
 
 ## Core Calculation Engine
 
@@ -43,16 +50,18 @@ A pure TypeScript module, fully decoupled from the UI.
 
 ### Accumulation Phase (now → retirement)
 
-- Year-by-year portfolio projection: `balance = (balance + annualContribution) * (1 + growthRate)`
-- Annual contribution increases by salary growth rate each year
+- Year-by-year portfolio projection using **end-of-year contributions** (the standard convention matching how most payroll contributions work): `balance = balance * (1 + growthRate) + annualContribution`
+- Annual contribution increases by salary growth rate each year (see Contribution Growth Model above)
 - All values computed in both nominal and **real (today's) dollars** adjusted for inflation
+- **Default display: real (today's) dollars** — more meaningful for the target audience. A global toggle in the Dashboard header allows switching to nominal dollars. This toggle applies to all charts across Dashboard and Sensitivity Lab. It is a UI preference, not saved with scenarios.
 
 ### Drawdown Phase (retirement → end)
 
-- Monthly withdrawals at specified retirement spending
-- Remaining balance continues to grow at a configurable (typically more conservative) rate
-- Calculates the **age when money runs out** — the key output metric
-- If money outlasts the target age, show as a success
+- Monthly iteration: `balance = balance * (1 + drawdownRate/12) - monthlySpending`
+- **Drawdown growth rate:** `accumulation growth rate × 0.6` (e.g., 7% accumulation → 4.2% drawdown), reflecting a more conservative post-retirement allocation. Displayed to the user as a derived value with an explanation tooltip.
+- **Retirement spending increases with inflation:** each year of retirement, monthly spending is adjusted: `monthlySpending = baseMonthlySpending * (1 + inflationRate) ^ yearsInRetirement`. This ensures projections reflect real purchasing power needs.
+- Calculates the **age when money runs out** (balance ≤ 0) — the key output metric
+- If money outlasts the desired end age, show as a success
 
 ### Sensitivity Analysis
 
@@ -103,13 +112,13 @@ All charts responsive and touch-friendly. Educational tooltips on each panel.
 ### Scenario Snapshots
 
 - "Save This Scenario" button captures current slider positions as a named scenario
-- Stored in browser memory (session-level, no backend)
+- Stored in `localStorage` under the key namespace `retirement-forecaster:scenarios` as a JSON array of input sets. Persists across page refreshes and browser sessions. Falls back gracefully if localStorage is unavailable (e.g., private browsing) — scenarios work for the session but aren't persisted.
 - Up to 5 scenarios for comparison
 
 ### Comparison View
 
 - Overlapping line charts — each scenario as a different colored line on same axes
-- Comparison table: retirement age, total saved, years money lasts, monthly retirement income
+- Comparison table: retirement age, total saved at retirement, years money lasts, monthly withdrawal amount (the user's specified retirement spending for that scenario)
 - Highlights best/worst scenarios per metric
 
 ### Guided Prompts
@@ -118,7 +127,7 @@ All charts responsive and touch-friendly. Educational tooltips on each panel.
   - "What if I retire 5 years earlier?"
   - "What if I increase contributions by $200/mo?"
   - "What if the market only returns 5%?"
-- Clicking a prompt auto-adjusts sliders and shows the result
+- Clicking a prompt adjusts sliders **relative to the original onboarding inputs** (the baseline), not the current slider position. E.g., "Retire 5 years earlier" sets retirement age to `baseline retirement age - 5`. This ensures prompts produce consistent, predictable results regardless of current slider state.
 
 ## Educational Layer & Gamification
 
@@ -157,6 +166,8 @@ All charts responsive and touch-friendly. Educational tooltips on each panel.
 | Framer Motion | Animations, transitions, milestone celebrations |
 | Recharts | Charts (line, donut, bar) |
 | Zustand | Lightweight state management for scenarios/inputs |
+| React Router | Hash-based routing (`/#/onboarding/1`, `/#/dashboard`, `/#/lab`) for bookmarkable views and browser back-button support. Hash mode works on static hosts without server config. |
+| Vitest | Unit testing (engine) and component testing |
 
 ## Project Structure
 
@@ -186,3 +197,12 @@ src/
 - **Gamification is motivational, not childish** — celebrates real financial milestones
 - **Mobile-first responsive** — works great on phones, better on desktop
 - **No backend** — everything runs in the browser, zero hosting cost
+- **Accessible** — keyboard-operable sliders, ARIA labels on chart elements, color never the sole indicator of meaning (always paired with icons or text labels)
+- **US locale** — currency formatted as USD, percentages with US decimal separators. Internationalization is out of scope for v1.
+
+## Edge Cases & Empty States
+
+- **$0 savings + $0 contribution:** Dashboard shows a gentle prompt: "Add a monthly contribution to see your retirement projection" rather than an empty chart
+- **Money runs out before desired end age:** Retirement Runway shows the gap clearly in red with a message: "Your money would run out at age X — that's Y years short. Try adjusting your plan in the Sensitivity Lab."
+- **Very low retirement balance relative to spending:** If projected balance at retirement would sustain less than 5 years of spending, show a warning: "At this rate, your savings would only last Y years in retirement. Try adjusting your plan in the Sensitivity Lab."
+- **Contribution exceeds income:** Allowed (user may have other income sources) but show an informational note: "Your monthly contribution is more than your stated income — make sure this reflects your full picture"
